@@ -1,0 +1,1 @@
+# 11_sinf_2_-orak_10_11_mavzu
