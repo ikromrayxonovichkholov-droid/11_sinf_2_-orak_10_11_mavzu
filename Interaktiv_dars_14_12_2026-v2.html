@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>14.12.2026 | 13-BOB. Shlyuz, Bridj, Fayervol va Kommutatsiyalash</title>
+    <style>
+        :root {
+            --bg-main: #f0f4f8;
+            --bg-panel: #ffffff;
+            --bg-card: #f8fafc;
+            --cyan: #0284c7;
+            --blue: #2563eb;
+            --green: #059669;
+            --amber: #d97706;
+            --red: #dc2626;
+            --purple: #7c3aed;
+            --text: #0f172a;
+            --muted: #475569;
+            --border: #cbd5e1;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #e0f2fe 0%, #f1f5f9 55%, #e2e8f0 100%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 8px 20px 20px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Chap yuqori burchakdagi ixcham (kichiklashtirilgan) 45:00 taymer */
+        #timer-box {
+            position: fixed;
+            top: 6px;
+            left: 10px;
+            background: rgba(255, 255, 255, 0.96);
+            border: 2px solid var(--cyan);
+            border-radius: 10px;
+            padding: 5px 8px;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.16);
+            z-index: 1000;
+            text-align: center;
+            min-width: 118px;
+        }
+        #timer-label {
+            font-size: 8.5px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--muted);
+            font-weight: 700;
+            margin-bottom: 1px;
+        }
+        #timer-display {
+            font-size: 21px;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+            color: var(--cyan);
+            line-height: 1.05;
+        }
+        #stage-clock-sub {
+            font-size: 9.5px;
+            color: #334155;
+            font-weight: 600;
+            margin-top: 1px;
+        }
+        .timer-controls {
+            display: flex;
+            gap: 3px;
+            justify-content: center;
+            margin-top: 4px;
+            flex-wrap: wrap;
+        }
+        .t-btn {
+            background: #e2e8f0;
+            color: #0f172a;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            padding: 2px 5px;
+            font-size: 9.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .t-btn:hover { background: var(--cyan); color: #ffffff; border-color: var(--cyan); }
+        .t-btn.muted-on { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+        .warn #timer-display { color: var(--amber); }
+        .danger #timer-display { color: var(--red); animation: pulse 1s infinite; }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+
+        /* Bosqich tugaganda ogohlantiruvchi banner */
+        #stage-alert-banner {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            max-width: 370px;
+            background: #fffbeb;
+            border: 2px solid var(--amber);
+            color: #78350f;
+            padding: 12px 16px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            z-index: 1001;
+            font-size: 13px;
+            line-height: 1.45;
+        }
+        #stage-alert-banner.show { display: block; animation: fadeIn 0.3s ease; }
+
+        /* Yuqori sarlavha */
+        header {
+            width: 100%;
+            max-width: 1100px;
+            padding-left: 132px;
+            margin-top: 2px;
+            margin-bottom: 18px;
+            text-align: center;
+        }
+        .meta-badges {
+            display: inline-flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 8px;
+        }
+        .badge {
+            background: #e0f2fe;
+            border: 1px solid #7dd3fc;
+            color: #0369a1;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        header h1 {
+            font-size: 24px;
+            color: #0f172a;
+            margin-bottom: 6px;
+            line-height: 1.3;
+        }
+        header p {
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* Bosqichlar menyusi */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            max-width: 1120px;
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            background: var(--bg-panel);
+            border: 2px solid var(--border);
+            color: var(--text);
+            padding: 10px 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+            transition: 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+        }
+        .tab-btn span {
+            font-size: 11px;
+            color: var(--cyan);
+            margin-top: 3px;
+            font-weight: 600;
+        }
+        .tab-btn:hover { border-color: var(--cyan); transform: translateY(-2px); }
+        .tab-btn.active {
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            border-color: #0284c7;
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+        }
+        .tab-btn.active span { color: #e0f2fe; }
+
+        /* Asosiy maydon */
+        .board {
+            width: 100%;
+            max-width: 1100px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 26px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+        }
+        .stage { display: none; animation: fadeIn 0.35s ease; }
+        .stage.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .stage-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-bottom: 14px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .stage-top h2 { font-size: 20px; color: var(--blue); }
+        .stage-time {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #f59e0b;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        /* 1-bosqich: Uy ishi tekshiruvi kartochkalari */
+        .hw-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 18px;
+        }
+        .hw-card {
+            background: var(--bg-card);
+            border: 2px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 20px;
+        }
+        .hw-card h3 { color: var(--green); margin-bottom: 10px; font-size: 17px; }
+        .hw-card p, .hw-card li { color: #334155; font-size: 14px; line-height: 1.6; }
+        .hw-card ul { padding-left: 18px; margin-top: 8px; }
+        .hw-card li { margin-bottom: 6px; }
+        .reveal-btn {
+            margin-top: 12px;
+            background: var(--blue);
+            color: #fff;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .reveal-btn:hover { background: #1d4ed8; }
+        .hw-sample {
+            display: none;
+            margin-top: 12px;
+            background: #ecfdf5;
+            border-left: 4px solid var(--green);
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #064e3b;
+            line-height: 1.6;
+        }
+        .hw-sample.show { display: block; }
+
+        /* 2-bosqich: Yangi mavzu rejasi */
+        .plan-box {
+            background: var(--bg-card);
+            border-left: 5px solid var(--cyan);
+            border: 1px solid #cbd5e1;
+            border-left-width: 5px;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 18px;
+        }
+        .plan-box h3 { color: var(--cyan); font-size: 18px; margin-bottom: 12px; }
+        .tech-pills {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+            gap: 12px;
+            margin-top: 10px;
+        }
+        .pill {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 14px;
+            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.04);
+        }
+        .pill strong { color: var(--blue); display: block; margin-bottom: 6px; font-size: 15px; }
+        .pill span { color: #334155; font-size: 13px; line-height: 1.5; display: block; }
+
+        .comm-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 12px;
+            margin-top: 10px;
+        }
+        .comm-card {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-top: 4px solid var(--purple);
+            border-radius: 10px;
+            padding: 14px;
+        }
+        .comm-card strong { color: var(--purple); display: block; margin-bottom: 6px; font-size: 15px; }
+        .comm-card p { color: #334155; font-size: 13px; line-height: 1.5; }
+
+        /* 3-bosqich: O'yin 1 - Tarmoq himoyachisi */
+        .signal-box {
+            background: var(--bg-card);
+            border: 2px solid #cbd5e1;
+            border-radius: 16px;
+            padding: 22px;
+            text-align: center;
+        }
+        .scenario-card {
+            background: #ffffff;
+            border: 2px dashed var(--cyan);
+            border-radius: 12px;
+            padding: 18px;
+            max-width: 720px;
+            margin: 0 auto 18px auto;
+        }
+        .scenario-title { font-size: 18px; font-weight: 800; color: #0f172a; margin-bottom: 8px; }
+        .scenario-desc { font-size: 15px; color: #475569; }
+        .choice-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+        .c-btn {
+            background: #ffffff;
+            border: 2px solid var(--blue);
+            color: var(--blue);
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .c-btn:hover { background: var(--blue); color: #ffffff; }
+        #signal-msg { min-height: 28px; font-weight: 700; font-size: 15px; margin-top: 8px; }
+
+        /* 4-bosqich: O'yin 2 - Moslashtirish */
+        .match-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .m-col { display: flex; flex-direction: column; gap: 10px; }
+        .m-item {
+            background: var(--bg-card);
+            border: 2px solid #cbd5e1;
+            color: #0f172a;
+            padding: 13px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+        .m-item:hover { border-color: var(--cyan); background: #f0f9ff; }
+        .m-item.sel { background: #dbeafe; border-color: var(--blue); color: #1e3a8a; }
+        .m-item.ok { background: #d1fae5; border-color: var(--green); color: #065f46; cursor: default; }
+
+        /* 5-bosqich: Test */
+        .q-card {
+            background: var(--bg-card);
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+        .q-text { font-weight: 700; font-size: 16px; margin-bottom: 10px; color: #0f172a; }
+        .q-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .o-btn {
+            background: #ffffff;
+            border: 2px solid #cbd5e1;
+            color: #1e293b;
+            padding: 10px 13px;
+            border-radius: 8px;
+            text-align: left;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .o-btn:hover:not(:disabled) { border-color: var(--cyan); background: #f0f9ff; }
+        .o-btn.picked { background: #0284c7; border-color: #0369a1; color: #ffffff; font-weight: 700; }
+        .o-btn:disabled { cursor: not-allowed; opacity: 0.9; }
+        .main-action {
+            background: var(--blue);
+            color: #ffffff;
+            border: none;
+            padding: 11px 22px;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 15px;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        .main-action:hover { background: #1d4ed8; }
+
+        /* 6-bosqich: Yakun */
+        .summary-card {
+            background: #faf5ff;
+            border: 2px solid #c084fc;
+            border-radius: 14px;
+            padding: 20px;
+            line-height: 1.7;
+            color: #1e293b;
+        }
+        .summary-card h3 { color: var(--purple); margin-bottom: 10px; }
+        .summary-card ul { padding-left: 20px; }
+        .summary-card li { margin-bottom: 8px; }
+
+        /* Pastki navigatsiya */
+        .foot-nav {
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        .f-btn {
+            background: #ffffff;
+            color: #0f172a;
+            border: 2px solid #cbd5e1;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .f-btn:hover { background: var(--cyan); color: #ffffff; border-color: var(--cyan); }
+
+        @media (max-width: 768px) {
+            #timer-box { position: static; width: 100%; margin-bottom: 14px; }
+            #stage-alert-banner { position: static; max-width: 100%; margin-bottom: 12px; }
+            header { padding-left: 0; }
+            .match-grid, .q-opts { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Chap yuqori burchakdagi kichiklashtirilgan 45:00 taymer -->
+    <div id="timer-box">
+        <div id="timer-label">Dars vaqti</div>
+        <div id="timer-display">45:00</div>
+        <div id="stage-clock-sub">1-bosqich: 07:00</div>
+        <div class="timer-controls">
+            <button class="t-btn" onclick="startT()" title="Boshlash">▶</button>
+            <button class="t-btn" onclick="pauseT()" title="Pauza">⏸</button>
+            <button class="t-btn" onclick="resetT()" title="Qayta o'rnatish">↺</button>
+            <button class="t-btn" id="sound-toggle-btn" onclick="toggleSound()" title="Ovoz">🔔</button>
+        </div>
+    </div>
+
+    <div id="stage-alert-banner"></div>
+
+    <header>
+        <div class="meta-badges">
+            <span class="badge">14.12.2026-yil</span>
+            <span class="badge">13-BOB. TARMOQLAR</span>
+            <span class="badge">II-CHORAK (224–227-sahifalar)</span>
+        </div>
+        <h1>Tiqizlashtirilgan 10–11-mavzu: Shlyuz, Bridj va Fayervol. Bit oqimini uzatish. Kanalli, paketli va xabarli kommutatsiyalash</h1>
+        <p>45 daqiqalik interaktiv o'yin-dars moduli</p>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="goStage(0)">1. Uy ishi tekshiruvi<span>45:00 - 38:00 (7 daq)</span></button>
+        <button class="tab-btn" onclick="goStage(1)">2. Yangi mavzu rejasi<span>38:00 - 23:00 (15 daq)</span></button>
+        <button class="tab-btn" onclick="goStage(2)">3. O'yin: "Tarmoq mutaxassisi"<span>23:00 - 13:00 (10 daq)</span></button>
+        <button class="tab-btn" onclick="goStage(3)">4. O'yin: "Tushuncha juftligi"<span>13:00 - 07:00 (6 daq)</span></button>
+        <button class="tab-btn" onclick="goStage(4)">5. Tezkor test<span>07:00 - 03:00 (4 daq)</span></button>
+        <button class="tab-btn" onclick="goStage(5)">6. Xulosa va uyga vazifa<span>03:00 - 00:00 (3 daq)</span></button>
+    </div>
+
+    <div class="board">
+        <!-- 1-BOSQICH: O'TILGAN MAVZU UY VAZIFASI TEKSHIRUVI -->
+        <div class="stage active" id="st-0">
+            <div class="stage-top">
+                <h2>1-bosqich: O'tilgan mavzu ("Simsiz ulanish") uy vazifasi tahlili</h2>
+                <span class="stage-time">7 daqiqa (45:00 → 38:00)</span>
+            </div>
+            <div class="hw-grid">
+                <div class="hw-card">
+                    <h3>1-topshiriq: Simsiz ulanish afzallik va kamchiliklari</h3>
+                    <p><strong>Savol:</strong> "Simsiz ulanish nima?" mavzusi bo'yicha 3 tadan afzallik va kamchilik misollarini keltiring.</p>
+                    <button class="reveal-btn" onclick="toggleBox('sample-hw1')">Namuna javobni ko'rish</button>
+                    <div class="hw-sample" id="sample-hw1">
+                        <strong>Afzalliklari:</strong><br>
+                        1. Kabellarsiz erkin harakatlanish imkoniyati.<br>
+                        2. Yangi qurilmalarni tarmoqqa tez va oson ulash.<br>
+                        3. Kabel yotqizish qiyin bo'lgan joylarda qulaylik.<br><br>
+                        <strong>Kamchiliklari:</strong><br>
+                        1. Qalin devorlar va masofa signalni susaytiradi.<br>
+                        2. Simli aloqaga nisbatan shovqin va uzilishlarga sezgir.<br>
+                        3. Parol va shifrlash (WPA2/WPA3) bo'lmasa xavfsizlik zaiflashadi.
+                    </div>
+                </div>
+
+                <div class="hw-card">
+                    <h3>2-topshiriq: Uydagi Wi-Fi himoya turini aniqlash</h3>
+                    <p><strong>Savol:</strong> Uydagi router yoki telefon Wi-Fi ulanishida qanday himoya turi qo'llanganini ayting.</p>
+                    <ul>
+                        <li><strong>WPA2-PSK (AES):</strong> Eng keng tarqalgan va ishonchli uy tarmog'i shifrlash standarti.</li>
+                        <li><strong>WPA3:</strong> Zamonaviy routerlarda qo'llaniladigan eng yuqori darajadagi simsiz xavfsizlik protokoli.</li>
+                        <li><strong>Ochiq tarmoq (Open):</strong> Parolsiz tarmoq — shaxsiy ma'lumotlar uchun xavfli hisoblanadi.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2-BOSQICH: YANGI MAVZU REJASI -->
+        <div class="stage" id="st-1">
+            <div class="stage-top">
+                <h2>2-bosqich: Yangi mavzu rejasi (224–227-sahifalar)</h2>
+                <span class="stage-time">15 daqiqa (38:00 → 23:00)</span>
+            </div>
+
+            <div class="plan-box">
+                <h3>1-reja: Router, Repiter, Shlyuz, Bridj va Fayervol vazifalari</h3>
+                <div class="tech-pills">
+                    <div class="pill">
+                        <strong>Router (Marshrutizator)</strong>
+                        <span>Turli tarmoqlarni o'zaro bog'laydi va ma'lumot paketlari uchun eng maqbul (optimal) yo'lni tanlab uzatadi.</span>
+                    </div>
+                    <div class="pill">
+                        <strong>Repiter (Takrorlovchi)</strong>
+                        <span>Masofa uzoqlashganda kuchsizlanib qolgan tarmoq signalini qabul qilib, kuchaytiradi va keyingi qismga uzatadi.</span>
+                    </div>
+                    <div class="pill">
+                        <strong>Shlyuz (Gateway)</strong>
+                        <span>Turli xil protokol va arxitekturaga ega bo'lgan tarmoqlar o'rtasida ma'lumotlarni moslashtirib (tarjima qilib) o'tkazadi.</span>
+                    </div>
+                    <div class="pill">
+                        <strong>Bridj (Ko'prik)</strong>
+                        <span>Bir xil protokoldagi ikkita lokal tarmoq segmentini birlashtiradi va MAC-manzil asosida trafikni filtrlaydi.</span>
+                    </div>
+                    <div class="pill">
+                        <strong>Fayervol (Firewall)</strong>
+                        <span>Tarmoqlararo ekran — kiruvchi va chiquvchi trafikni tekshirib, ruxsatsiz ulanish va xavflardan himoyalaydi.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="plan-box" style="border-left-color: var(--purple);">
+                <h3 style="color: var(--purple);">2-reja: Polosa kengligi, bit tezligi va kommutatsiyalash turlari</h3>
+                <div class="tech-pills" style="margin-bottom: 12px;">
+                    <div class="pill">
+                        <strong>Polosa kengligi (Bandwidth)</strong>
+                        <span>Aloqa kanalining ma'lum vaqt birligida o'tkaza oladigan maksimal axborot sig'imi (o'tkazuvchanlik qobiliyati).</span>
+                    </div>
+                    <div class="pill">
+                        <strong>Bit tezligi (Bit rate)</strong>
+                        <span>Aloqa kanali orqali 1 soniyada uzatiladigan bitlar soni (bit/s, Kbit/s, Mbit/s, Gbit/s o'lchov birliklarida).</span>
+                    </div>
+                </div>
+                <div class="comm-grid">
+                    <div class="comm-card">
+                        <strong>Kanalli kommutatsiyalash</strong>
+                        <p>Jo'natuvchi va qabul qiluvchi o'rtasida uzatish tugaguniga qadar alohida fizik/mantiqiy kanal band qilinadi (masalan, an'anaviy telefon aloqasi).</p>
+                    </div>
+                    <div class="comm-card">
+                        <strong>Paketli kommutatsiyalash</strong>
+                        <p>Ma'lumot kichik paketlarga bo'linadi; har bir paket tarmoq bo'ylab mustaqil yo'llar bilan borib, manzilda qayta yig'iladi (Internet asosi).</p>
+                    </div>
+                    <div class="comm-card">
+                        <strong>Xabarli kommutatsiyalash</strong>
+                        <p>Butun xabar yaxlit holda oraliq tugunlarda vaqtincha saqlanib (buferlanib), kanal bo'shaganda keyingi tugunga uzatiladi (masalan, elektron pochta).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3-BOSQICH: O'YIN 1 - TARMOQ MUTAXASSISI -->
+        <div class="stage" id="st-2">
+            <div class="stage-top">
+                <h2>3-bosqich: Amaliy o'yin — "Tarmoq mutaxassisi"</h2>
+                <span class="stage-time">10 daqiqa (23:00 → 13:00)</span>
+            </div>
+            <div class="signal-box">
+                <p style="color: #475569; margin-bottom: 14px; font-weight: 600;">
+                    Quyidagi muammoli vaziyatni hal qilish uchun qaysi tarmoq qurilmasi zarur?
+                </p>
+                <div class="scenario-card">
+                    <div class="scenario-title" id="sc-title">Vaziyat yuklanmoqda...</div>
+                    <div class="scenario-desc" id="sc-desc"></div>
+                </div>
+                <div class="choice-row">
+                    <button class="c-btn" onclick="ansSignal('Router')">Router</button>
+                    <button class="c-btn" onclick="ansSignal('Repiter')">Repiter</button>
+                    <button class="c-btn" onclick="ansSignal('Shlyuz')">Shlyuz</button>
+                    <button class="c-btn" onclick="ansSignal('Bridj')">Bridj</button>
+                    <button class="c-btn" onclick="ansSignal('Fayervol')">Fayervol</button>
+                </div>
+                <div id="signal-msg"></div>
+                <button class="main-action" onclick="nextSignal()">Keyingi vaziyat →</button>
+            </div>
+        </div>
+
+        <!-- 4-BOSQICH: O'YIN 2 - MOSLASHTIRISH -->
+        <div class="stage" id="st-3">
+            <div class="stage-top">
+                <h2>4-bosqich: Juftlikni top o'yini — "Tushuncha juftligi"</h2>
+                <span class="stage-time">6 daqiqa (13:00 → 07:00)</span>
+            </div>
+            <p style="color: #475569; margin-bottom: 14px; font-weight: 600;">
+                Chap ustundagi atamani o'ng ustundagi to'g'ri ta'rif bilan moslashtiring:
+            </p>
+            <div class="match-grid">
+                <div class="m-col" id="m-left"></div>
+                <div class="m-col" id="m-right"></div>
+            </div>
+            <div id="m-done" style="margin-top: 14px; font-weight: 800; color: var(--green);"></div>
+        </div>
+
+        <!-- 5-BOSQICH: TEZKOR TEST -->
+        <div class="stage" id="st-4">
+            <div class="stage-top">
+                <h2>5-bosqich: Mustahkamlash — Tezkor test</h2>
+                <span class="stage-time">4 daqiqa (07:00 → 03:00)</span>
+            </div>
+            <p style="color: #475569; margin-bottom: 14px; font-weight: 600;">
+                Har bir savol uchun faqat bitta javob variantini belgilang:
+            </p>
+            <div id="q-area"></div>
+            <button class="main-action" onclick="checkQuiz()">Natijani hisoblash</button>
+            <div id="q-res" style="margin-top: 14px; font-size: 17px; font-weight: 800; color: var(--amber);"></div>
+        </div>
+
+        <!-- 6-BOSQICH: XULOSA VA UYGA VAZIFA -->
+        <div class="stage" id="st-5">
+            <div class="stage-top">
+                <h2>6-bosqich: Dars yakuni va uyga vazifa</h2>
+                <span class="stage-time">3 daqiqa (03:00 → 00:00)</span>
+            </div>
+            <div class="summary-card">
+                <h3>Bugungi dars xulosasi va uyga vazifa:</h3>
+                <ul>
+                    <li><strong>Xulosa:</strong> Tarmoq qurilmalari (Router, Repiter, Shlyuz, Bridj, Fayervol) ma'lumot uzatish, signalni kuchaytirish, tarmoqlarni ulash va himoyalash vazifalarini bajaradi; kommutatsiyalash esa kanalli, paketli va xabarli usullarda amalga oshiriladi.</li>
+                    <li><strong>Uyga vazifa:</strong> Kitobingizning <strong>224–227-sahifalarida</strong> berilgan mavzuni to'liq o'qib-o'rganib, tushunganingizni daftaringizga yozib muhrlang.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="foot-nav">
+        <button class="f-btn" onclick="prevSt()">← Oldingi bosqich</button>
+        <button class="f-btn" onclick="nextSt()">Keyingi bosqich →</button>
+    </div>
+
+    <script>
+        /* WEB AUDIO API: BILDIRISH BELGISI OVOZI VA BOSQICH TUGASH MELODIYASI */
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function ensureAudio() {
+            if (!soundEnabled) return null;
+            if (!audioCtx) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) audioCtx = new Ctx();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playTone(freq, startOffset, duration, type = 'sine', volume = 0.22) {
+            const ctx = ensureAudio();
+            if (!ctx) return;
+            const now = ctx.currentTime + startOffset;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.03);
+        }
+
+        function playNotificationChime() {
+            playTone(880, 0.00, 0.16, 'triangle', 0.24);
+            playTone(1174.66, 0.15, 0.24, 'triangle', 0.24);
+        }
+
+        function playStageCompleteAlert(isFirstStage) {
+            playNotificationChime();
+            if (isFirstStage) {
+                playTone(523.25, 0.38, 0.20, 'triangle', 0.22);
+                playTone(659.25, 0.58, 0.20, 'triangle', 0.22);
+                playTone(783.99, 0.78, 0.22, 'triangle', 0.24);
+                playTone(1046.50, 1.00, 0.42, 'sine', 0.26);
+            } else {
+                playTone(659.25, 0.36, 0.18, 'sine', 0.22);
+                playTone(587.33, 0.55, 0.18, 'sine', 0.22);
+                playTone(783.99, 0.74, 0.35, 'triangle', 0.24);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('sound-toggle-btn');
+            if (soundEnabled) {
+                btn.textContent = "🔔";
+                btn.classList.remove('muted-on');
+                playNotificationChime();
+            } else {
+                btn.textContent = "🔕";
+                btn.classList.add('muted-on');
+            }
+        }
+
+        function showBanner(text) {
+            const b = document.getElementById('stage-alert-banner');
+            b.innerHTML = text;
+            b.classList.add('show');
+            clearTimeout(b._hideTimer);
+            b._hideTimer = setTimeout(() => b.classList.remove('show'), 7000);
+        }
+
+        const stageRanges = [
+            { name: "1-bosqich", start: 2700, end: 2280 },
+            { name: "2-bosqich", start: 2280, end: 1380 },
+            { name: "3-bosqich", start: 1380, end: 780  },
+            { name: "4-bosqich", start: 780,  end: 420  },
+            { name: "5-bosqich", start: 420,  end: 180  },
+            { name: "6-bosqich", start: 180,  end: 0    }
+        ];
+
+        let secLeft = 45 * 60;
+        let tId = null;
+        let alertedStages = new Set();
+
+        function formatMMSS(sec) {
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        }
+
+        function drawTime() {
+            document.getElementById('timer-display').textContent = formatMMSS(secLeft);
+
+            const box = document.getElementById('timer-box');
+            box.classList.remove('warn', 'danger');
+            if (secLeft <= 300 && secLeft > 60) box.classList.add('warn');
+            else if (secLeft <= 60) box.classList.add('danger');
+
+            const r = stageRanges[curStage];
+            const stageRem = Math.max(0, secLeft - r.end);
+            document.getElementById('stage-clock-sub').textContent =
+                `${r.name}: ${formatMMSS(stageRem)}`;
+        }
+
+        function checkStageEndAlerts() {
+            stageRanges.forEach((r, idx) => {
+                if (secLeft <= r.end && !alertedStages.has(idx)) {
+                    alertedStages.add(idx);
+                    const isFirst = idx === 0;
+                    playStageCompleteAlert(isFirst);
+                    if (isFirst) {
+                        showBanner("🔔 <strong>1-bosqich (7 daqiqa) vaqti tugadi!</strong> Keyingi bosqichga o'tish mumkin.");
+                    } else if (idx === stageRanges.length - 1) {
+                        showBanner("🔔 <strong>45 daqiqalik dars vaqti yakunlandi!</strong> Dars xulosasi va uy vazifasini yakunlang.");
+                    } else {
+                        showBanner(`🔔 <strong>${r.name} vaqti tugadi!</strong> Keyingi bosqichga o'ting.`);
+                    }
+                }
+            });
+        }
+
+        function startT() {
+            ensureAudio();
+            if (tId) return;
+            tId = setInterval(() => {
+                if (secLeft > 0) {
+                    secLeft--;
+                    drawTime();
+                    checkStageEndAlerts();
+                } else {
+                    clearInterval(tId);
+                    tId = null;
+                    checkStageEndAlerts();
+                }
+            }, 1000);
+        }
+
+        function pauseT() {
+            clearInterval(tId);
+            tId = null;
+        }
+
+        function resetT() {
+            pauseT();
+            secLeft = 45 * 60;
+            alertedStages.clear();
+            document.getElementById('stage-alert-banner').classList.remove('show');
+            drawTime();
+        }
+
+        /* BOSQICHLAR NAVIGATSIYASI */
+        let curStage = 0;
+        const totalSt = 6;
+
+        function goStage(idx) {
+            curStage = idx;
+            document.querySelectorAll('.stage').forEach((el, i) => el.classList.toggle('active', i === idx));
+            document.querySelectorAll('.tab-btn').forEach((el, i) => el.classList.toggle('active', i === idx));
+            drawTime();
+        }
+
+        function nextSt() { if (curStage < totalSt - 1) goStage(curStage + 1); }
+        function prevSt() { if (curStage > 0) goStage(curStage - 1); }
+
+        function toggleBox(id) {
+            document.getElementById(id).classList.toggle('show');
+        }
+
+        /* 3-BOSQICH: TARMOQ MUTAXASSISI O'YINI */
+        const scenarios = [
+            {
+                t: "Vaziyat #1: Maktab kompyuter xonasiga tashqi tarmoqdan zararli hujum va ruxsatsiz ulanishlar bo'lmoqda",
+                d: "Kiruvchi va chiquvchi trafikni qoidalar asosida filtrlab bloklash kerak.",
+                ans: "Fayervol",
+                why: "To'g'ri! Fayervol (Firewall) tarmoq trafikini tekshirib, ruxsatsiz ulanishlarni to'sadi."
+            },
+            {
+                t: "Vaziyat #2: Uzun koridorning oxiridagi sinf xonasiga tarmoq signali juda kuchsiz yetib bormoqda",
+                d: "Susayib qolgan signalni qabul qilib, kuchaytirib uzatish zarur.",
+                ans: "Repiter",
+                why: "Barakalla! Repiter (takrorlovchi) signalni kuchaytirib, tarmoq masofasini uzaytiradi."
+            },
+            {
+                t: "Vaziyat #3: Ikkita har xil protokol va arxitekturada ishlaydigan tarmoqni o'zaro bog'lash kerak",
+                d: "Ma'lumot formatlari va protokollarini bir-biriga moslashtiruvchi qurilma talab etiladi.",
+                ans: "Shlyuz",
+                why: "Ajoyib! Shlyuz (Gateway) turli protokoldagi tarmoqlar o'rtasida tarjimon vazifasini bajaradi."
+            },
+            {
+                t: "Vaziyat #4: Bir xil protokolda ishlovchi ikkita qo'shni lokal tarmoq bo'lagini birlashtirish kerak",
+                d: "MAC-manzillar asosida ortiqcha trafikni ajratib, ikki segmentni bog'lash lozim.",
+                ans: "Bridj",
+                why: "To'g'ri! Bridj (Ko'prik) bir xil protokoldagi ikki tarmoq segmentini ulaydi."
+            },
+            {
+                t: "Vaziyat #5: Lokal tarmoqdagi kompyuterlarni Internetga ulash va paketlar uchun eng qulay yo'lni tanlash",
+                d: "Turli tarmoqlar orasida IP-manzillar bo'yicha yo'nalish belgilash kerak.",
+                ans: "Router",
+                why: "Barakalla! Router (Marshrutizator) paketlar uchun eng maqbul yo'lni tanlaydi."
+            }
+        ];
+        let sIdx = 0;
+
+        function showScenario() {
+            const item = scenarios[sIdx];
+            document.getElementById('sc-title').textContent = item.t;
+            document.getElementById('sc-desc').textContent = item.d;
+            document.getElementById('signal-msg').textContent = "";
+        }
+
+        function ansSignal(choice) {
+            const item = scenarios[sIdx];
+            const msg = document.getElementById('signal-msg');
+            if (choice === item.ans) {
+                msg.style.color = "#059669";
+                msg.textContent = "✔ " + item.why;
+            } else {
+                msg.style.color = "#dc2626";
+                msg.textContent = "✖ Mos kelmadi. Qurilmaning asosiy vazifasini qayta ko'rib chiqing.";
+            }
+        }
+
+        function nextSignal() {
+            sIdx = (sIdx + 1) % scenarios.length;
+            showScenario();
+        }
+        showScenario();
+
+        /* 4-BOSQICH: MOSLASHTIRISH */
+        const matchList = [
+            { id: 1, l: "Polosa kengligi", r: "Kanalning vaqt birligida o'tkaza oladigan maksimal axborot sig'imi" },
+            { id: 2, l: "Bit tezligi", r: "Aloqa kanali orqali 1 soniyada uzatiladigan bitlar soni (bit/s)" },
+            { id: 3, l: "Kanalli kommutatsiyalash", r: "Aloqa tugaguniga qadar ikki abonent uchun alohida kanal ajratish" },
+            { id: 4, l: "Paketli kommutatsiyalash", r: "Ma'lumotni kichik bo'laklarga ajratib, mustaqil yo'llardan uzatish" },
+            { id: 5, l: "Xabarli kommutatsiyalash", r: "Yaxlit xabarni oraliq tugunlarda saqlab, navbat bilan uzatish" }
+        ];
+        let pickL = null;
+        let okCount = 0;
+
+        function buildMatch() {
+            const left = document.getElementById('m-left');
+            const right = document.getElementById('m-right');
+            const rShuffled = [...matchList].sort(() => Math.random() - 0.5);
+
+            matchList.forEach(x => {
+                const d = document.createElement('div');
+                d.className = 'm-item';
+                d.textContent = x.l;
+                d.dataset.id = x.id;
+                d.onclick = () => {
+                    if (d.classList.contains('ok')) return;
+                    document.querySelectorAll('#m-left .m-item').forEach(el => el.classList.remove('sel'));
+                    d.classList.add('sel');
+                    pickL = d;
+                };
+                left.appendChild(d);
+            });
+
+            rShuffled.forEach(x => {
+                const d = document.createElement('div');
+                d.className = 'm-item';
+                d.textContent = x.r;
+                d.dataset.id = x.id;
+                d.onclick = () => {
+                    if (!pickL || d.classList.contains('ok')) return;
+                    if (pickL.dataset.id === d.dataset.id) {
+                        pickL.classList.remove('sel');
+                        pickL.classList.add('ok');
+                        d.classList.add('ok');
+                        pickL = null;
+                        okCount++;
+                        if (okCount === matchList.length) {
+                            document.getElementById('m-done').textContent = "Barakalla! Barcha 5 ta juftlik to'g'ri topildi!";
+                        }
+                    } else {
+                        alert("Juftlik mos emas, qayta urinib ko'ring.");
+                    }
+                };
+                right.appendChild(d);
+            });
+        }
+        buildMatch();
+
+        /* 5-BOSQICH: TEZKOR TEST (Teng uzunlikdagi variantlar) */
+        const qBank = [
+            {
+                q: "1. Turli protokoldagi ikki tarmoqni o'zaro moslashtirib bog'lovchi qurilma qaysi?",
+                opts: [
+                    "Shlyuz (Gateway) qurilmasi",
+                    "Repiter (Signal kuchaytirgich)",
+                    "Monitor (Tasvir chiqaruvchi)",
+                    "Printer (Qog'ozga bosuvchi)"
+                ],
+                ans: 0
+            },
+            {
+                q: "2. Internet tarmog'ida ma'lumotlarni bo'laklarga ajratib uzatish qaysi usulga kiradi?",
+                opts: [
+                    "Paketli kommutatsiyalash usuli",
+                    "Kanalli kommutatsiyalash usuli",
+                    "Mexanik kommutatsiyalash usuli",
+                    "Qog'ozli kommutatsiyalash usuli"
+                ],
+                ans: 0
+            },
+            {
+                q: "3. Tarmoqni tashqi xavflar va ruxsatsiz ulanishlardan himoyalovchi vosita nima?",
+                opts: [
+                    "Fayervol (Tarmoqlararo ekran)",
+                    "Repiter (Signalni uzaytirgich)",
+                    "Skaner (Tasvirni kirituvchi)",
+                    "Plotter (Chizmalarni bosuvchi)"
+                ],
+                ans: 0
+            }
+        ];
+        let pickedMap = {};
+
+        function buildQuiz() {
+            const area = document.getElementById('q-area');
+            qBank.forEach((item, qi) => {
+                const box = document.createElement('div');
+                box.className = 'q-card';
+                box.innerHTML = `<div class="q-text">${item.q}</div>`;
+                const row = document.createElement('div');
+                row.className = 'q-opts';
+
+                item.opts.forEach((txt, oi) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'o-btn';
+                    btn.textContent = String.fromCharCode(65 + oi) + ") " + txt;
+                    btn.onclick = () => {
+                        if (pickedMap[qi] !== undefined) return;
+                        pickedMap[qi] = oi;
+                        btn.classList.add('picked');
+                        row.querySelectorAll('.o-btn').forEach(b => b.disabled = true);
+                    };
+                    row.appendChild(btn);
+                });
+
+                box.appendChild(row);
+                area.appendChild(box);
+            });
+        }
+        buildQuiz();
+
+        function checkQuiz() {
+            let right = 0;
+            qBank.forEach((item, idx) => {
+                if (pickedMap[idx] === item.ans) right++;
+            });
+            document.getElementById('q-res').textContent =
+                `Natija: ${qBank.length} ta savoldan ${right} tasiga to'g'ri javob berildi!`;
+        }
+
+        drawTime();
+    </script>
+</body>
+</html>
